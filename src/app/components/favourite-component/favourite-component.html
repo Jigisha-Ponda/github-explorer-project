@@ -1,0 +1,50 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8 col-xl-7">
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h4 mb-1">Favorites</h1>
+        <div class="text-body-secondary small">Saved users in this browser.</div>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" routerLink="/search">Back to search</a>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-body-secondary small">{{ favorites.length }} user(s)</div>
+      </div>
+
+      <div class="list-group list-group-flush" *ngIf="favorites.length > 0; else emptyState">
+        <div class="list-group-item" *ngFor="let user of favorites">
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <a class="d-flex align-items-center gap-3 text-decoration-none min-width-0" [routerLink]="['/user', user.login]">
+              <img
+                [src]="user.avatar_url"
+                [alt]="user.login"
+                width="44"
+                height="44"
+                class="rounded-circle border flex-shrink-0 object-fit-cover"
+                loading="lazy"
+              />
+
+              <div class="min-width-0">
+                <div class="fw-semibold text-truncate">{{ user.name || user.login }}</div>
+                <div class="text-body-secondary small text-truncate">@{{ user.login }}</div>
+              </div>
+            </a>
+
+            <button type="button" class="btn btn-outline-danger btn-sm flex-shrink-0" (click)="remove(user.login, $event)">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="card-body text-center text-body-secondary py-5">
+          <div class="mb-1">No favorites yet.</div>
+          <div class="small">Go to Search and click “☆ Favorite” on a user.</div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

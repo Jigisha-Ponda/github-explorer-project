@@ -1,0 +1,195 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8 col-xl-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div>
+            <h1 class="h4 mb-1">Search GitHub users</h1>
+            <div class="text-body-secondary small">Results update automatically as you type.</div>
+          </div>
+          <a class="btn btn-outline-secondary btn-sm" routerLink="/favorites">View favorites</a>
+        </div>
+
+        <div class="mt-3">
+          <label for="userSearch" class="form-label">Username</label>
+          <div class="input-group">
+            <input
+              id="userSearch"
+              type="search"
+              class="form-control"
+              [formControl]="searchControl"
+              placeholder="e.g. torvalds"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search GitHub users"
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              (click)="clearSearch()"
+              [disabled]="!searchControl.value"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mt-3" *ngIf="loading">
+          <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+          <div class="text-body-secondary">Searching...</div>
+        </div>
+
+        <div class="mt-3">
+          <!-- <button
+            class="btn btn-link p-0 text-decoration-none"
+            type="button"
+            (click)="showTokenSettings = !showTokenSettings"
+            aria-expanded="false"
+          >
+            API token
+          </button>
+          <span class="badge ms-2" [ngClass]="tokenSet ? 'text-bg-success' : 'text-bg-secondary'">
+            {{ tokenSet ? 'Token set' : 'No token' }}
+          </span> -->
+
+          <div class="border rounded p-3 mt-2 bg-body" *ngIf="showTokenSettings">
+            <div class="small text-body-secondary mb-2">
+              Development only. Stored in this browser’s localStorage as <code>GITHUB_TOKEN</code>. Don’t paste tokens in chat
+              or commit them.
+            </div>
+
+            <div class="input-group">
+              <input
+                type="password"
+                class="form-control"
+                placeholder="Paste GitHub token here"
+                [formControl]="tokenControl"
+                aria-label="GitHub token"
+              />
+              <button
+                class="btn btn-primary"
+                type="button"
+                (click)="saveToken()"
+                [disabled]="!(tokenControl.value && tokenControl.value.trim())"
+              >
+                Save
+              </button>
+              <button class="btn btn-outline-danger" type="button" (click)="removeToken()" [disabled]="!tokenSet">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="alert mt-3 mb-0"
+          role="alert"
+          *ngIf="message"
+          [ngClass]="{
+            'alert-warning': messageVariant === 'warning',
+            'alert-danger': messageVariant === 'danger',
+            'alert-success': messageVariant === 'success'
+          }"
+        >
+          {{ message }}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4" *ngIf="users.length > 0">
+      <div class="d-flex align-items-start justify-content-between gap-3 mb-2 flex-wrap">
+        <div class="text-body-secondary small">
+          Page {{ currentPage }} of {{ totalPages || 1 }}
+          <span *ngIf="cappedTotalCount"> · Total results: {{ cappedTotalCount }}</span>
+        </div>
+      </div>
+
+      <div class="list-group shadow-sm">
+        <a
+          class="list-group-item list-group-item-action"
+          *ngFor="let user of users"
+          [routerLink]="['/user', user.login]"
+          queryParamsHandling="preserve"
+        >
+          <div class="d-flex align-items-start gap-3">
+            <img
+              [src]="user.avatar_url"
+              [alt]="user.login"
+              width="56"
+              height="56"
+              class="rounded-circle border flex-shrink-0 object-fit-cover"
+              loading="lazy"
+            />
+
+            <div class="flex-grow-1 min-width-0">
+              <div class="d-flex align-items-start justify-content-between gap-2">
+                <div class="min-width-0">
+                  <div class="fw-semibold text-truncate">{{ user.details?.name || user.login }}</div>
+                  <div class="text-body-secondary small text-truncate">@{{ user.login }}</div>
+                  <div class="text-body-secondary small mt-1" *ngIf="user.detailsStatus === 'loaded'">
+                    {{ user.details.bio || 'No bio available.' }}
+                  </div>
+                  <div class="text-body-secondary small mt-1" *ngIf="user.detailsStatus === 'loading'">
+                    Loading profile...
+                  </div>
+                  <div class="text-body-secondary small mt-1" *ngIf="user.detailsStatus === 'error'">
+                    {{ user.detailsError || 'Profile unavailable.' }}
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [ngClass]="isFavorite(user.login) ? 'btn-warning' : 'btn-outline-warning'"
+                    (click)="toggleFavorite(user, $event)"
+                  >
+                    {{ isFavorite(user.login) ? '★ Favorited' : '☆ Favorite' }}
+                  </button>
+
+                  <span class="badge text-bg-light border" *ngIf="user.detailsStatus === 'loaded'">
+                    Repos: {{ user.details.public_repos }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="text-body-secondary small mt-1" *ngIf="user.detailsStatus === 'loaded'">
+                Followers: {{ user.details.followers }} · Following: {{ user.details.following }}
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="mt-3" *ngIf="totalPages > 1" aria-label="User search pagination (bottom)">
+        <ul class="pagination pagination-sm justify-content-center mb-0 flex-wrap">
+          <li
+            class="page-item"
+            *ngFor="let item of pageItems"
+            [class.active]="isPageNumber(item) && item === currentPage"
+            [class.disabled]="!isPageNumber(item)"
+          >
+            <button
+              *ngIf="isPageNumber(item); else ellipsisTplBottom"
+              class="page-link"
+              type="button"
+              (click)="goToPage(item, $event)"
+              [disabled]="item === currentPage"
+              [attr.aria-current]="item === currentPage ? 'page' : null"
+            >
+              {{ item }}
+            </button>
+            <ng-template #ellipsisTplBottom>
+              <span class="page-link">…</span>
+            </ng-template>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="text-center text-body-secondary mt-4" *ngIf="!loading && !message && users.length === 0">
+      <div class="mb-1">No results yet.</div>
+      <div class="small">Start typing a GitHub username to search.</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<nav class="navbar navbar-expand bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" routerLink="/search">GitHub Explorer</a>
+
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" routerLink="/search" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Search
+      </a>
+      <a class="nav-link" routerLink="/favorites" routerLinkActive="active">Favorites</a>
+    </div>
+  </div>
+</nav>
+
+<div class="progress rounded-0" style="height: 3px" *ngIf="loading$ | async" aria-label="Loading">
+  <div class="progress-bar progress-bar-striped progress-bar-animated w-100"></div>
+</div>
+
+<main class="container py-4">
+  <router-outlet />
+</main>

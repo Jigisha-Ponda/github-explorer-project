@@ -1,0 +1,80 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-8">
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+      <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/user', username]" queryParamsHandling="preserve">← Back</a>
+      <div class="text-body-secondary small text-truncate">{{ username && repoName ? (username + ' / ' + repoName) : '—' }}</div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-2" *ngIf="loading">
+          <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+          <div class="text-body-secondary">Loading repository...</div>
+        </div>
+
+        <div
+          class="alert mt-3 mb-0"
+          role="alert"
+          *ngIf="message"
+          [ngClass]="{
+            'alert-warning': messageVariant === 'warning',
+            'alert-danger': messageVariant === 'danger',
+            'alert-success': messageVariant === 'success'
+          }"
+        >
+          {{ message }}
+        </div>
+
+        <div *ngIf="repo && !loading" class="min-width-0">
+          <div class="d-flex align-items-start justify-content-between gap-3">
+            <div class="min-width-0">
+              <div class="h5 mb-1 text-truncate">{{ repo.full_name }}</div>
+              <div class="text-body-secondary" *ngIf="repo.description; else noDescription">{{ repo.description }}</div>
+              <ng-template #noDescription>
+                <div class="text-body-secondary">No description.</div>
+              </ng-template>
+
+              <div class="d-flex align-items-center gap-2 flex-wrap mt-3">
+                <span class="badge text-bg-light border" *ngIf="repo.language">{{ repo.language }}</span>
+                <span class="badge text-bg-light border">★ {{ repo.stargazers_count }}</span>
+                <span class="badge text-bg-light border">⑂ {{ repo.forks_count }}</span>
+                <span class="badge text-bg-light border" *ngIf="repo.open_issues_count != null">
+                  Issues: {{ repo.open_issues_count }}
+                </span>
+              </div>
+
+              <div class="text-body-secondary small mt-3">
+                Updated: {{ repo.updated_at | date: 'medium' }}
+                <span *ngIf="repo.default_branch"> · Default branch: {{ repo.default_branch }}</span>
+                <span *ngIf="repo.license?.spdx_id && repo.license?.spdx_id !== 'NOASSERTION'">
+                  · License: {{ repo.license?.spdx_id }}
+                </span>
+              </div>
+
+              <div class="mt-3" *ngIf="repo.topics?.length">
+                <div class="text-body-secondary small mb-1">Topics</div>
+                <div class="d-flex gap-2 flex-wrap">
+                  <span class="badge text-bg-light border" *ngFor="let topic of repo.topics">{{ topic }}</span>
+                </div>
+              </div>
+
+              <div class="mt-3" *ngIf="repo.homepage">
+                <div class="text-body-secondary small mb-1">Homepage</div>
+                <a [href]="repo.homepage" target="_blank" rel="noreferrer">{{ repo.homepage }}</a>
+              </div>
+            </div>
+
+            <a
+              class="btn btn-outline-primary btn-sm flex-shrink-0"
+              [href]="repo.html_url"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

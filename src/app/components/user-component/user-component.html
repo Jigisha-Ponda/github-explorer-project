@@ -1,0 +1,143 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-8">
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+      <a class="btn btn-outline-secondary btn-sm" routerLink="/search" queryParamsHandling="preserve">← Back</a>
+      <div class="text-body-secondary small text-truncate">User: {{ username || '—' }}</div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3" *ngIf="user">
+          <img
+            [src]="user.avatar_url"
+            [alt]="user.login"
+            width="72"
+            height="72"
+            class="rounded-circle border flex-shrink-0 object-fit-cover"
+            loading="lazy"
+          />
+
+          <div class="flex-grow-1 min-width-0">
+            <div class="h5 mb-1 text-truncate">{{ user.name || user.login }}</div>
+            <div class="text-body-secondary text-truncate">@{{ user.login }}</div>
+
+            <div class="text-body-secondary small mt-2" *ngIf="user.bio">
+              {{ user.bio }}
+            </div>
+
+            <div class="text-body-secondary small mt-2">
+              Public repos: {{ user.public_repos ?? '—' }} · Followers: {{ user.followers ?? '—' }} · Following:
+              {{ user.following ?? '—' }}
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-2 flex-shrink-0">
+            <button
+              type="button"
+              class="btn btn-sm"
+              [ngClass]="favorite ? 'btn-warning' : 'btn-outline-warning'"
+              (click)="toggleFavorite()"
+            >
+              {{ favorite ? '★ Favorited' : '☆ Favorite' }}
+            </button>
+
+            <a
+              class="btn btn-outline-primary btn-sm"
+              *ngIf="user.html_url"
+              [href]="user.html_url"
+              target="_blank"
+              rel="noreferrer"
+            >
+              View on GitHub
+            </a>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2" *ngIf="loading">
+          <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+          <div class="text-body-secondary">Loading repositories...</div>
+        </div>
+
+        <div
+          class="alert mt-3 mb-0"
+          role="alert"
+          *ngIf="message"
+          [ngClass]="{
+            'alert-warning': messageVariant === 'warning',
+            'alert-danger': messageVariant === 'danger',
+            'alert-success': messageVariant === 'success'
+          }"
+        >
+          {{ message }}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4" *ngIf="!loading && !message">
+      <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+        <div class="text-body-secondary small">{{ sortedRepos.length }} repo(s)</div>
+
+        <div class="d-flex align-items-center gap-2">
+          <label class="small text-body-secondary" for="repoSort">Sort by</label>
+          <select id="repoSort" class="form-select form-select-sm w-auto" [formControl]="sortControl">
+            <option value="stars">Stars</option>
+            <option value="forks">Forks</option>
+            <option value="updated">Recently Updated</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="list-group shadow-sm" *ngIf="sortedRepos.length > 0; else emptyState">
+        <div
+          class="list-group-item list-group-item-action"
+          *ngFor="let repo of sortedRepos; trackBy: trackRepoById"
+          role="button"
+          tabindex="0"
+          (click)="openRepo(repo.name)"
+          (keydown.enter)="openRepo(repo.name)"
+          (keydown.space)="openRepo(repo.name)"
+        >
+          <div class="d-flex align-items-start justify-content-between gap-3">
+            <div class="min-width-0">
+              <div class="fw-semibold text-truncate">{{ repo.name }}</div>
+              <div class="text-body-secondary small mt-1" *ngIf="repo.description; else noDescription">
+                {{ repo.description }}
+              </div>
+              <ng-template #noDescription>
+                <div class="text-body-secondary small mt-1">No description.</div>
+              </ng-template>
+
+              <div class="text-body-secondary small mt-2">
+                Updated: {{ repo.updated_at | date: 'mediumDate' }}
+              </div>
+            </div>
+
+            <div class="text-end flex-shrink-0">
+              <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
+                <span class="badge text-bg-light border" *ngIf="repo.language">{{ repo.language }}</span>
+                <span class="badge text-bg-light border">★ {{ repo.stargazers_count }}</span>
+                <span class="badge text-bg-light border">⑂ {{ repo.forks_count }}</span>
+              </div>
+              <a
+                class="btn btn-outline-primary btn-sm mt-2"
+                [href]="repo.html_url"
+                target="_blank"
+                rel="noreferrer"
+                (click)="$event.stopPropagation()"
+              >
+                GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="text-center text-body-secondary py-5">
+          <div class="mb-1">No public repositories found.</div>
+          <div class="small">Try a different user.</div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
